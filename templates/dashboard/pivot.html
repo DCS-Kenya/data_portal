@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block page_title %} {{ data.title }} {% endblock %}
+
+
+{% block style_code %}
+<link href="{% static 'plugins/pivottable/dist/pivot.css' %}" rel="stylesheet" >
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/c3/c3.min.css' %}">
+<link rel="stylesheet" type="text/css" href="{% static 'plugins/pivottable/dist/pivot.css' %}">
+<style type="text/css">
+    table.pvtUi {
+        width: 100%;
+    }
+</style>
+{% endblock %}
+
+{% block javascript_code%}
+<script type="text/javascript" src="{% static 'plugins/d3/d3.min.js' %}"></script>
+<script type="text/javascript" src="{% static 'plugins/c3/c3.min.js' %}"></script>
+{% endblock javascript_code%}
+{% block primary %}
+
+<div class="panel panel-default">
+    <div class="panel-body p-5">
+        <form name="case_data" method="POST" action=".">
+        {% csrf_token %}
+        {% include "controls.html" %}
+        </form>
+    </div> 
+</div>
+
+<!-- begin breadcrumb -->
+<ol class="breadcrumb pull-right">
+	<li><a href="javascript:;">Home</a></li>
+	<li><a href="javascript:;">Dashboard</a></li>
+	<li class="active">{{ data.level }}</li>
+</ol>
+<!-- end breadcrumb -->
+<!-- begin page-header -->
+<h1 class="page-header">{{ data.title }} Dashboard <small>Child Protection dashboard ...</small> <span id="stitle"></span></h1>
+<!-- end page-header -->
+
+<!-- begin row -->
+<div class="row">
+    <!-- begin col-8 -->
+    <div class="col-md-12">
+        <div class="panel panel-default" data-sortable-id="index-1">
+            <div class="panel-body p-t-0">
+                <div id="pivot_container" style="min-width: 340px; min-height: 700px; margin: 10px 0 0 0;"></div>
+            </div>
+        </div>
+
+    </div>
+</div>
+<!-- end row -->
+<!-- start modal -->
+<div class="modal fade" id="modal-citation">
+    <div class="modal-dialog" style="width:1250px;">
+        <div class="modal-content form-horizontal form-bordered">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                <h4 class="modal-title">Kenya Child Protection data Citation - Department of Children Services (DCS)</h4>
+            </div>
+            <div class="modal-body">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        <div class="row">
+                            <h2><center>
+                                “Kenya Child Protection Data,” <i>Kenya Child Protection data portal - <span id="turi"></span>.</i> [Online].<br> Available: https://data.childprotection.go.ke/<span id="duri"></span>. [Accessed: {{ today }}]
+                            </center>
+                                
+                            </h2>
+                            
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <a href="#" class="btn btn-sm btn-white" data-dismiss="modal">Close</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- end modal -->
+
+{% endblock %}
+
+{% block lazy_javascript_code %}
+<script type="text/javascript" src="{% static 'plugins/pivottable/dist/pivot.js' %}"></script>
+<script type="text/javascript" src="{% static 'plugins/pivottable/dist/export_renderers.js' %}"></script>
+<script type="text/javascript" src="{% static 'plugins/pivottable/dist/d3_renderers.js' %}"></script>
+<script type="text/javascript" src="{% static 'plugins/pivottable/dist/c3_renderers.js' %}"></script>
+<script type="text/javascript" src="{% static 'plugins/touch-punch/jquery.ui.touch-punch.min.js' %}"></script>
+
+<script src="{% static 'plugins/highcharts/highcharts.js' %}"></script>
+<script src="{% static 'plugins/highcharts/modules/exporting.js' %}"></script>
+
+<!--[if lt IE 9]>
+<script src="{% static 'plugins/highcharts/modules/oldie.js' %}"></script>
+<![endif]-->
+<script>
+    //jQuery.noConflict();
+    var example = 'scatter', 
+    theme = 'default';
+    $(document).ready(function() {
+        $('#dash_quote').click(function() {
+           var hashes = window.location.hash.substr(1);
+           var title = document.title;
+           $('#duri').html('#' + hashes);
+           $('#turi').html(title);
+           $('#modal-citation').modal('show');
+        });
+
+
+       var type = window.location.hash.substr(1);
+       $('#stitle').html(type);
+
+       $('ul.cats li a').click(function(event) {
+           var page = this.hash.substr(1);
+           $('#stitle').html(page);
+        });
+
+
+        $(function(){
+
+            var derivers = $.pivotUtilities.derivers;
+            var renderers = $.extend($.pivotUtilities.renderers,
+                $.pivotUtilities.c3_renderers);
+            var myVars = {x: "1", y: "2"};
+
+            $.getJSON("/api/v2/pivot/", myVars, function(mps) {
+                $("#pivot_container").pivotUI(mps, {
+                    renderers: renderers,
+                    cols: ["Sex"], rows: ["County"],
+                    rendererName: "Horizontal Stacked Bar Chart",
+                    rowOrder: "value_z_to_a", colOrder: "value_z_to_a",
+                    rendererOptions: {
+                        c3: { data: {colors: {
+                           'Male': '#dc3912', 'Female': '#3366cc'
+                        }}}
+                    }
+                });
+            });
+         });
+    });
+</script>
+{% endblock %}

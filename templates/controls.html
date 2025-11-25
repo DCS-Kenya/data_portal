@@ -1,0 +1,50 @@
+<input type="hidden" name="cur_year" id="cur_year" value="{{ mwaka }}">
+        <div class="row">
+            <div class="col-md-2">
+                {{ form.sel_county }}
+            </div>
+            <div class="col-md-2">
+                {{ form.sel_category }}
+            </div>
+            <!-- start col-2 -->
+             <div class="col-md-1">
+                {{ form.sel_year }}
+            </div>
+             <div class="col-md-1">
+                <select id="sel-month" class="form-control selectpicker" data-size="3" data-live-search="true" data-style="btn-white">
+                    <option value="ALL" selected>All</option>
+                    <option value="JAN">Jan</option>
+                    <option value="FEB">Feb</option>
+                    <option value="MAR">Mar</option>
+                    <option value="APR">Apr</option>
+                    <option value="MAY">May</option>
+                    <option value="JUN">Jun</option>
+                    <option value="JUL">Jul</option>
+                    <option value="AUG">Aug</option>
+                    <option value="SEP">Sep</option>
+                    <option value="OCT">Oct</option>
+                    <option value="NOV">Nov</option>
+                    <option value="DEC">Dec</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <div class="form-group">
+                    <!--<button type="button" id="male" class="gender btn btn-white">M</button>-->
+                    <input type="text" id="start_date" class="form-control" placeholder="Start Date">
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="form-group">
+                    <input type="text" id="end_date" class="form-control" placeholder="End Date">
+                </div>
+            </div>
+            <!-- end col-2 -->
+            <div class="col-md-2">
+                <div class="pull-right">
+                <button type="button" id="dash_quote" class="btn btn-warning"> <i class="fa fa-quote-left"></i> Cite <i class="fa fa-quote-right"></i></button> &nbsp;
+                <button type="button" id="dash_filter" class="btn btn-primary"> <i class="fa fa-filter"></i> &nbsp; </button> &nbsp;
+                <button type="button" id="dash_details" class="btn btn-primary"> <i class="fa fa-download"></i> &nbsp; </button>
+                </div>
+            </div>
+            <!-- end col-2 -->
+        </div>

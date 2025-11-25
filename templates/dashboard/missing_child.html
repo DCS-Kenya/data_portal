@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block page_title %} {{ data.title }} {% endblock %}
+
+
+{% block style_code %}
+<style type="text/css">
+    #map_container {
+        height: 100%;
+        margin: 0;
+        padding: 0;
+    }
+    .title {
+      font-weight: bold;
+    }
+
+    #infowindow-content {
+      display: none;
+    }
+
+    #map #infowindow-content {
+      display: inline;
+    }
+
+</style>
+<link href="{% static 'plugins/bootstrap-datepicker/css/datepicker3.css' %}" rel="stylesheet" />
+{% endblock %}
+
+{% block primary %}
+
+<div class="panel panel-default">
+    <div class="panel-body p-5">
+        <form name="case_data" method="POST" action=".">
+        {% csrf_token %}
+        {% include "controls.html" %}
+  
+        </form>
+    </div>
+</div>
+
+<!-- begin breadcrumb -->
+<ol class="breadcrumb pull-right">
+	<li><a href="javascript:;">Home</a></li>
+	<li><a href="javascript:;">Dashboard</a></li>
+	<li class="active">{{ data.level }}</li>
+</ol>
+<!-- end breadcrumb -->
+<!-- begin page-header -->
+<h1 class="page-header">{{ data.title }} Dashboard <small>Child Protection dashboard ...</small> <span id="stitle"></span></h1>
+<!-- end page-header -->
+
+<!-- begin row -->
+<div class="row">
+    <!-- begin col-8 -->
+    <div class="col-md-9">
+
+        <div class="row">
+        {% for kid in kids %}
+        <!-- begin col-6 -->
+        <div class="col-md-6">
+            <div class="panel panel-inverse">        
+                <div class="panel-body">
+                    <div class="media">
+                        <a class="media-left" href="javascript:;">
+                            <img src="/static/img/user-0.jpg" alt="" class="media-object" />
+                        </a>
+                        <div class="media-body">
+                            <h4 class="media-heading"><a href="#">Firstname Surname</a></h4>
+                            <hr>
+                            <p>Missing Since: Dec 5, 2005</p>
+                            <p>Missing From: Kibera, Nairobi</p>
+                            <p>Age Now: 12</p>
+                            <p>Cras sit amet nibh libero, in gravida nulla. Nulla vel metus scelerisque ante sollicitudin commodo. Cras purus odio, vestibulum in vulputate at, tempus viverra turpis. Fusce condimentum nunc ac nisi vulputate fringilla.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        </div>
+    </div>
+    <!-- begin col-4 -->
+    <div class="col-md-3">
+        <div class="panel panel-default" data-sortable-id="index-6">
+            <div class="panel-body p-t-0">
+                <div id="cat-container" style="min-width: 270px; min-height: 760px; max-width: 600px; margin: 0">
+                   <div class="card card-forum">
+                        <div class="card-header fw-bold">Related</div>
+                            <ul class="threads-list">                                     
+                                <li>
+                                    <h4 class="title"><a href="#">Missing in Last 24 hrs </a></h4>
+                                </li>
+                                <li>
+                                    <h4 class="title"><a href="#">Missing in Last 1 month </a></h4>
+                                </li>
+                                <li>
+                                    <h4 class="title"><a href="#">Missing in Last 6 month </a></h4>
+                                </li>
+                                <li>
+                                    <h4 class="title"><a href="#">Missing for over 1 year </a></h4>
+                                </li>     
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- end col-4 -->
+</div>
+<!-- end row -->
+<!-- start modal -->
+<div class="modal fade" id="modal-citation">
+    <div class="modal-dialog" style="width:1250px;">
+        <div class="modal-content form-horizontal form-bordered">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                <h4 class="modal-title">Kenya Child Protection data Citation - Department of Children Services (DCS)</h4>
+            </div>
+            <div class="modal-body">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        <div class="row">
+                            <h2><center>
+                                “Kenya Child Protection Data,” <i>Kenya Child Protection data portal - <span id="turi"></span>.</i> [Online].<br> Available: https://data.childprotection.go.ke/<span id="duri"></span>. [Accessed: {{ today }}]
+                            </center>
+                                
+                            </h2>
+                            
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <a href="#" class="btn btn-sm btn-white" data-dismiss="modal">Close</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- end modal -->
+{% endblock %}
+
+{% block lazy_javascript_code %}
+
+{% endblock %}

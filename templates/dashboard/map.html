@@ -1,0 +1,419 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block page_title %} {{ data.title }} {% endblock %}
+
+
+{% block style_code %}
+<style type="text/css">
+    #map_container {
+        height: 100%;
+        margin: 0;
+        padding: 0;
+    }
+    .title {
+      font-weight: bold;
+    }
+
+    #infowindow-content {
+      display: none;
+    }
+
+    #map #infowindow-content {
+      display: inline;
+    }
+
+</style>
+<link href="{% static 'plugins/bootstrap-datepicker/css/datepicker3.css' %}" rel="stylesheet" />
+{% endblock %}
+
+{% block primary %}
+
+<div class="panel panel-default">
+    <div class="panel-body p-5">
+        <form name="case_data" method="POST" action=".">
+        {% csrf_token %}
+        {% include "controls.html" %}
+  
+        </form>
+    </div>
+</div>
+
+<!-- begin breadcrumb -->
+<ol class="breadcrumb pull-right">
+	<li><a href="javascript:;">Home</a></li>
+	<li><a href="javascript:;">Dashboard</a></li>
+	<li class="active">{{ data.level }}</li>
+</ol>
+<!-- end breadcrumb -->
+<!-- begin page-header -->
+<h1 class="page-header">{{ data.title }} Dashboard <small>Child Protection dashboard ...</small> <span id="stitle"></span></h1>
+<!-- end page-header -->
+
+<!-- begin row -->
+<div class="row">
+    <!-- begin col-8 -->
+    <div class="col-md-9">
+        <div class="panel panel-default" data-sortable-id="index-1">
+            <div class="panel-body p-t-0">
+                <div id="map_container" style="min-height: 790px; margin: 0;"></div>
+                <div id="infowindow-content">
+                  <img id="place-icon" src="" height="16" width="16" />
+                  <span id="place-name" class="title"></span><br />
+                  Place ID <span id="place-id"></span><br />
+                  <span id="place-address"></span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <!-- begin col-4 -->
+    <div class="col-md-3">
+        <div class="panel panel-default" data-sortable-id="index-6">
+            <div class="panel-body p-t-0">
+                <div id="cat-container" style="min-width: 270px; min-height: 760px; max-width: 600px; margin: 0">
+                   <table id="tblData" class="table">
+                    <thead>
+                      <tr><th>Org Unit</th><th>Cases</th></tr>
+                    </thead>
+                    <tbody></tbody>                     
+                   </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- end col-4 -->
+</div>
+<!-- end row -->
+<!-- start modal -->
+<div class="modal fade" id="modal-citation">
+    <div class="modal-dialog" style="width:1250px;">
+        <div class="modal-content form-horizontal form-bordered">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                <h4 class="modal-title">Kenya Child Protection data Citation - Department of Children Services (DCS)</h4>
+            </div>
+            <div class="modal-body">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        <div class="row">
+                            <h2><center>
+                                “Kenya Child Protection Data,” <i>Kenya Child Protection data portal - <span id="turi"></span>.</i> [Online].<br> Available: https://data.childprotection.go.ke/<span id="duri"></span>. [Accessed: {{ today }}]
+                            </center>
+                                
+                            </h2>
+                            
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <a href="#" class="btn btn-sm btn-white" data-dismiss="modal">Close</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- end modal -->
+{% endblock %}
+
+{% block lazy_javascript_code %}
+<script src="https://polyfill.io/v3/polyfill.min.js?features=default"></script>
+<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDovhIRxlhE-osvbpLKxaOfjUIj75o_QTk&callback=initMap"
+    async defer></script>
+<script src="{% static 'plugins/bootstrap-datepicker/js/bootstrap-datepicker.js' %}"></script>
+
+<!--[if lt IE 9]>
+<script src="{% static 'plugins/highcharts/modules/oldie.js' %}"></script>
+<![endif]-->
+<script>
+
+      var map;
+      var areaLayer;
+      var dataLayer;
+      var noColor = '#d5d5d5';
+
+      function initMap() {
+        map = new google.maps.Map(document.getElementById('map_container'), {
+          center: { lat: 0.588314, lng: 37.683641},
+          zoom: 7,
+          styles: mapStyle
+        });
+
+        // Get the data
+        dataLayer = new google.maps.Data();
+        areaLayer = new google.maps.Data();
+        var county_id = $( "#sel-county" ).val();
+        var cat_id = $( "#sel-category" ).val();
+        var yr = $( "#sel-year" ).val();
+        var mon = $( "#sel-month" ).val();
+        var cid = (county_id == '' ? "000" : county_id);
+        var ctid = (cat_id == '' ? "AAAA" : cat_id);
+        var uri = 'county=' + cid +'&cat_id=' + ctid;
+        uri = uri + '&year=' + yr +'&mon=' + mon;
+        dataLayer.loadGeoJson("{% url 'mapdata' %}?"+uri);
+
+        // Add a basic style.
+        dataLayer.setStyle(styleFeature);
+
+        areaLayer.loadGeoJson(
+          "{% static 'maps/county.geojson' %}",
+          { idPropertyName: 'AREA_CODE'
+        });
+
+        areaLayer.setStyle({
+          fillColor: noColor,
+          strokeWeight: 1,
+          fillOpacity: 0.1
+        });
+
+
+        var infowindow = new google.maps.InfoWindow();
+
+        //handleEvents(dataLayer, 1);
+        dataLayer.addListener('click', function(event) {
+            //map.setZoom(4);
+            windowControl(event, infowindow, map);
+        });
+
+        dataLayer.setMap(map);
+        areaLayer.setMap(map);
+      }
+
+      function windowControl(e, infowindow, map) {
+          infowindow.setOptions({
+            content: e.infoWindowHtml,
+            position: e.latLng,
+            pixelOffset: e.pixelOffset
+          });
+          var aname = e.feature.getProperty('place');
+          var acases = e.feature.getProperty('mag');
+          var mydiv = '<div><br /><table class="table">';
+          mydiv += '<tr><td><span class="title">Constituency: </span></td><td>'+ aname +'</td></tr>';
+          mydiv += '<tr><td><span class="title">Number of Cases : </span></td><td>'+ acases +'</td></tr>';
+          mydiv += '</table><hr>';
+          mydiv += '<span>Please NOTE these are cases reported to DCS</span><br />';
+          mydiv += '</div>';
+          var window_info = mydiv;
+          infowindow.setContent(window_info);
+          infowindow.open(map);
+        }
+
+      function styleFeature(feature) {
+        var low = [151, 83, 34];   // color of mag 1.0
+        var high = [5, 69, 54];  // color of mag 6.0 and above
+        var minMag = 1.0;
+        var maxMag = 1600.0;
+
+        // fraction represents where the value sits between the min and max
+        var fraction = (Math.min(feature.getProperty('mag'), maxMag) - minMag) /
+            (maxMag - minMag);
+
+        var color = interpolateHsl(low, high, fraction);
+        /// feature.getProperty('mag')
+
+        return {
+          icon: {
+            path: google.maps.SymbolPath.CIRCLE,
+            strokeWeight: 0.5,
+            strokeColor: '#fff',
+            fillColor: color,
+            fillOpacity: 1600 / feature.getProperty('mag'),
+            scale: Math.pow(feature.getProperty('mag'), 0.4)
+          },
+          zIndex: Math.floor(feature.getProperty('mag'))
+        };
+      }
+
+      function interpolateHsl(lowHsl, highHsl, fraction) {
+        var color = [];
+        for (var i = 0; i < 3; i++) {
+          // Calculate color based on the fraction.
+          color[i] = (highHsl[i] - lowHsl[i]) * fraction + lowHsl[i];
+        }
+
+        return 'hsl(' + color[0] + ',' + color[1] + '%,' + color[2] + '%)';
+      }
+
+      function styleRemove(feature) {
+          //Remove area stylings in here
+         return {
+            fillColor: noColor,
+            fillOpacity: 0.8,
+            strokeColor: '#b3b3b3',
+            strokeWeight: 1,
+            zIndex: 1,
+            title:''
+          };
+        }
+
+      var mapStyle = [{
+        'featureType': 'all',
+        'elementType': 'all',
+        'stylers': [{'visibility': 'off'}]
+      }, {
+        'featureType': 'landscape',
+        'elementType': 'geometry',
+        'stylers': [{'visibility': 'on'}, {'color': '#fcfcfc'}]
+      }, {
+        'featureType': 'water',
+        'elementType': 'labels',
+        'stylers': [{'visibility': 'off'}]
+      }, {
+        'featureType': 'water',
+        'elementType': 'geometry',
+        'stylers': [{'visibility': 'on'}, {'hue': '#5f94ff'}, {'lightness': 60}]
+      }];
+
+$(document).ready(function() {
+    $('#start_date, #end_date').datepicker(
+        { startDate: '2016-Jul-01', endDate: '+0d', format: 'yyyy-M-dd' });
+    $('#dash_quote').click(function() {
+           var hashes = window.location.hash.substr(1);
+           var title = document.title;
+           $('#duri').html('#' + hashes);
+           $('#turi').html(title);
+           $('#modal-citation').modal('show');
+        });
+    $("#sel-county").change(function(){
+        var county_id = $(this).val();
+        var cat_id = $( "#sel-category" ).val();
+        var yr = $( "#sel-year" ).val();
+        var mon = $( "#sel-month" ).val();
+        var uri = fix_uri(county_id, cat_id, yr, mon); 
+        var hashes = fix_hash(county_id, cat_id, yr, mon);
+        window.location.hash = hashes;
+        //dataLayer.setStyle(styleRemove);
+        handleMap(county_id, uri);
+    });
+    $("#sel-category").change(function(){
+        var cat_id = $(this).val();
+        var county_id = $( "#sel-county" ).val();
+        var yr = $( "#sel-year" ).val();
+        var mon = $( "#sel-month" ).val();
+        var uri = fix_uri(county_id, cat_id, yr, mon);
+        var hashes = fix_hash(county_id, cat_id, yr, mon);
+        window.location.hash = hashes;
+        handleMap(county_id, uri);
+    });
+    $("#sel-year").change(function(){
+        var yr = $(this).val();
+        var county_id = $( "#sel-county" ).val();
+        var cat_id = $( "#sel-category" ).val();
+        var mon = $( "#sel-month" ).val();
+        var uri = fix_uri(county_id, cat_id, yr, mon);
+        var hashes = fix_hash(county_id, cat_id, yr, mon);
+        window.location.hash = hashes;
+        handleMap(county_id, uri);
+    });
+    $("#sel-month").change(function(){
+        var mon = $(this).val();
+        var county_id = $( "#sel-county" ).val();
+        var cat_id = $( "#sel-category" ).val();
+        var yr = $( "#sel-year" ).val();
+        var uri = fix_uri(county_id, cat_id, yr, mon);
+        var hashes = fix_hash(county_id, cat_id, yr, mon);
+        window.location.hash = hashes;
+        handleMap(county_id, uri);
+    });
+
+    var county_id = $( "#sel-county" ).val();
+    var cat_id = $( "#sel-category" ).val();
+    var yr = $( "#sel-year" ).val();
+    var mon = $( "#sel-month" ).val();
+    var uri = fix_uri(county_id, cat_id, yr, mon);
+    // handleMap(county_id, uri);
+
+    function handleMap(county_id, uri){
+        var lat = 0.588314;
+        var lng = 37.683641;
+        // Create summary
+        if(areaLayer.getMap() != null) {
+          areaLayer.setMap(null);
+        };
+        //Reload map
+        if(dataLayer.getMap() != null) {
+          dataLayer.setMap(null);
+        };
+        //var county_id = $( "#sel-county" ).val();
+        dataLayer.loadGeoJson("{% url 'mapdata' %}?"+uri);
+        console.log('Get maps', dataLayer);
+        dataLayer.forEach(function(feature) {
+            var cc = feature.getProperty('code');
+            var cname = feature.getProperty('place');
+            var cases = feature.getProperty('mag');
+            if (cc == county_id){
+                lat = feature.getProperty('lat');
+                lng = feature.getProperty('lon');
+                console.log(feature);               
+            }else{
+                console.log(cc, cases);
+            }
+        });
+        // Draw the summaries
+        //$('#tblData').find('tbody').empty();
+        //$("#tblData tbody").append(dsum);
+        dataLayer.setMap(map);
+        areaLayer.forEach(function(feature) {
+            areaLayer.remove(feature);
+        });
+        var mid = (county_id) ? county_id : 'county';
+        var zid = (county_id) ? 10 : 7;
+        // var mtd = feature.getProperty('lat')
+        console.log('metadata', mid, zid, lat, lng);
+        if(areaLayer.getMap() == null) {
+            areaLayer.setStyle(styleRemove);
+            areaLayer.loadGeoJson(
+              "/static/maps/"+ mid +".geojson",
+              { idPropertyName: 'AREA_CODE'
+            });
+            areaLayer.setMap(map);
+            map.setZoom(zid);
+            map.setCenter({ lat: lat, 
+                            lng: lng });
+        }else{
+            areaLayer.setMap(null);
+        }
+        areaLayer.setStyle({
+          fillColor: '#2ca25f',
+          strokeWeight: 1,
+          fillOpacity: 0.1
+        });
+        var dsum = '';
+        dataLayer.forEach(function(feature) {
+            var cc = feature.getProperty('code');
+            var cname = feature.getProperty('place');
+            var cases = feature.getProperty('mag');
+            if (cc == county_id){
+                lat = feature.getProperty('lat');
+                lng = feature.getProperty('lon');
+                //console.log(cc, lat, lng);
+                dsum += '<tr><td>'+ cname +'</td><td>'+ cases +'</td></tr>';
+            }
+            console.log('Get maps - 2', dsum);
+        });
+    }
+    function fix_uri(county_id, cat_id, yr, mon){
+      var cid = (county_id == '' ? "000" : county_id);
+      var ctid = (cat_id == '' ? "AAAA" : cat_id);
+      var uri = 'county=' + cid +'&cat_id=' + ctid;
+      uri = uri + '&year=' + yr +'&mon=' + mon;
+      return uri;
+    }
+
+    function fix_hash(county_id, cat_id, yr, mon){
+      var cid = (county_id == '' ? "000" : county_id);
+      var ctid = (cat_id == '' ? "AAAA" : cat_id);
+      var uri = cid +'/'+ ctid +'/'+ yr +'/'+ mon;
+      return uri;
+    }
+
+    function get_summary(county_id, cat_id, yr, mon){
+      var cid = (county_id == '' ? "000" : county_id);
+      var ctid = (cat_id == '' ? "AAAA" : cat_id);
+      var myVars = {"county": cid, "cat_id": ctid, "year": yr, "mon": mon};
+      $.getJSON("/api/v2/maps/", myVars, function(mps) {
+      });
+
+    }
+});    
+</script>
+{% endblock %}

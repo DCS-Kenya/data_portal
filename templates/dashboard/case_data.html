@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block page_title %} {{ data.title }} {% endblock %}
+
+
+{% block style_code %}
+
+{% endblock %}
+
+{% block primary %}
+
+<!-- begin breadcrumb -->
+<ol class="breadcrumb pull-right">
+	<li><a href="javascript:;">Home</a></li>
+	<li><a href="javascript:;">Dashboard</a></li>
+	<li class="active">{{ data.level }}</li>
+</ol>
+<!-- end breadcrumb -->
+<!-- begin page-header -->
+<h1 class="page-header">{{ data.title }} Dashboard <small>Child Protection dashboard ...</small> <span id="stitle"></span></h1>
+<!-- end page-header -->
+
+<!-- begin row -->
+<div class="row">
+    <!-- begin col-8 -->
+    <div class="col-md-8">
+        <div class="panel panel-default" data-sortable-id="index-1">
+            <div class="panel-body p-t-0">
+                <div data-scrollbar="true" data-height="760px" class="bg-silver">
+                    <table class="table table-stripped">
+                        <thead>
+                            <tr>
+                                <th>#</th><th>County</th><th>Boys</th><th>Girls</th><th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for data in cases %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td><td>{{ data.name }}</td>
+                            <td>{{ data.f }}</td><td>{{ data.m }}</td><td>{{ data.t }}</td>
+                        </tr>
+                        {% endfor %}    
+                        </tbody>                        
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <!-- begin col-4 -->
+    <div class="col-md-4">
+        <div class="panel panel-default" data-sortable-id="index-6">
+            <div class="panel-body p-t-0">
+                <div id="cat-container" style="min-width: 270px; height: 400px; max-width: 600px; margin: 0 auto">
+                    <br>
+                    <select id ="sel-county" class="form-control selectpicker" data-size="10" data-live-search="true" data-style="btn-white">
+                    <option value="" selected>National</option>
+                    <option value="030">Baringo</option>
+                    <option value="036">Bomet</option>
+                    <option value="039">Bungoma</option>
+                    <option value="040">Busia</option>
+                    <option value="028">Elgeyo Marakwet</option>
+                    <option value="014">Embu</option>
+                    <option value="007">Garissa</option>
+                    <option value="043">Homa Bay</option>
+                    <option value="011">Isiolo</option>
+                    <option value="034">Kajiado</option>
+                    <option value="037">Kakamega</option>
+                    <option value="035">Kericho</option>
+                    <option value="022">Kiambu</option>
+                    <option value="003">Kilifi</option>
+                    <option value="020">Kirinyaga</option>
+                    <option value="045">Kisii</option>
+                    <option value="042">Kisumu</option>
+                    <option value="015">Kitui</option>
+                    <option value="002">Kwale</option>
+                    <option value="031">Laikipia</option>
+                    <option value="005">Lamu</option>
+                    <option value="016">Machakos</option>
+                    <option value="017">Makueni</option>
+                    <option value="009">Mandera</option>
+                    <option value="010">Marsabit</option>
+                    <option value="012">Meru</option>
+                    <option value="044">Migori</option>
+                    <option value="001">Mombasa</option>
+                    <option value="021">Murang'a</option>
+                    <option value="047">Nairobi</option>
+                    <option value="032">Nakuru</option>
+                    <option value="029">Nandi</option>
+                    <option value="033">Narok</option>
+                    <option value="046">Nyamira</option>
+                    <option value="018">Nyandarua</option>
+                    <option value="019">Nyeri</option>
+                    <option value="025">Samburu</option>
+                    <option value="041">Siaya</option>
+                    <option value="006">Taita Taveta</option>
+                    <option value="004">Tana River</option>
+                    <option value="013">Thara Nithi</option>
+                    <option value="026">Trans Nzoia</option>
+                    <option value="023">Turkana</option>
+                    <option value="027">Uasin Gishu</option>
+                    <option value="038">Vihiga</option>
+                    <option value="008">Wajir</option>
+                    <option value="024">West Pokot</option>
+                </select>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- end col-4 -->
+</div>
+<!-- end row -->
+
+{% endblock %}
+
+{% block lazy_javascript_code %}
+<script src="{% static 'plugins/highcharts/highcharts.js' %}"></script>
+<script src="{% static 'plugins/highcharts/modules/exporting.js' %}"></script>
+<script src="{% static 'plugins/highmaps/modules/map.js' %}"></script>
+<script src="{% static 'plugins/highmaps/maps/world.js' %}"></script>
+
+<!--[if lt IE 9]>
+<script src="{% static 'plugins/highcharts/modules/oldie.js' %}"></script>
+<![endif]-->
+<script>
+    //jQuery.noConflict();
+    var example = 'scatter', 
+    theme = 'default';
+    $(document).ready(function() {
+
+       var type = window.location.hash.substr(1);
+       $('#stitle').html(type);
+
+       $('ul.cats li a').click(function(event) {
+           var page = this.hash.substr(1);
+           $('#stitle').html(page);
+        });
+    });
+</script>
+{% endblock %}

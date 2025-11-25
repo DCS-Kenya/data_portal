@@ -1,0 +1,160 @@
+{% load static %}
+<!DOCTYPE html>
+<!--[if IE 8]> <html lang="en" class="ie8"> <![endif]-->
+<!--[if !IE]><!-->
+<html lang="en">
+<!--<![endif]-->
+<head>
+	<meta charset="utf-8" />
+	<title>Kenya Child Protection data portal | {% block page_title %}{% endblock %}</title>
+	<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport" />
+	<meta content="Kenya Child Protection data, Directorate of Children Services data, Smuggling, Mother Offer, Destitution, Child Mother, Online Child Exploitation and Abuse, Missing Child (Lost & Found), Unlawful confinement, Trafficked child, Sodomy, Sick Child (Chronic Illness), Sexual Exploitation and abuse, Sexual assault, Registration, Refugee Children, Physical abuse/violence, Parental child abduction, Orphaned Child, Neglect, Internally displaced child, Inheritance/Succession, Incest, Harmful cultural practice, FGM, Emotional Abuse, Drug and Substance Abuse, Disputed paternity, Defilement, Custody, Children on the streets, Child with disability, Child truancy, Child radicalization, Child pregnancy, Child out of school, Child offender, Child of imprisoned parent (s), Child Marriage, Child Labour, Child headed household, Child Delinquency, Child Affected by HIV/AIDS, Child Abduction, Abandoned child" name="keywords">
+	<meta content="Kenya Child Protection aggregate data from 2016" name="description" />
+	<meta content="Directorate of Children Services (DCS)" name="author" />
+	
+	<!-- ================== BEGIN BASE CSS STYLE ================== -->
+	<link href="{% static 'plugins/jquery-ui/themes/base/minified/jquery-ui.min.css' %}" rel="stylesheet" />
+	<link href="{% static 'plugins/bootstrap/css/bootstrap.min.css' %}" rel="stylesheet" />
+	<link href="{% static 'plugins/font-awesome/css/font-awesome.min.css' %}" rel="stylesheet" />
+	<link href="{% static 'css/animate.min.css' %}" rel="stylesheet" />
+	<link href="{% static 'css/style.min.css' %}" rel="stylesheet" />
+	<link href="{% static 'css/style-responsive.min.css' %}" rel="stylesheet" />
+	<link href="{% static 'css/theme/default.css' %}" rel="stylesheet" id="theme" />
+	<style type="text/css">
+		#footer {
+			position: fixed;
+			left: 0;
+			height: 40px;
+			bottom: 0;
+			width: 100%;
+			background-color: #89CFF0;
+			color: #000;
+			padding: 10px 0 0 30px;
+			text-align: left;
+			font-size: 14px;
+			border-top: 1px solid #CAD0D6;
+	        line-height: 10px;
+			}  
+	</style>
+	{% block style_code %}{% endblock %}
+	<!-- ================== END BASE CSS STYLE ================== -->
+	
+	<!-- ================== BEGIN BASE JS ================== -->
+	<script src="{% static 'plugins/pace/pace.min.js' %}"></script>
+	{% block javascript_code %}{% endblock %}
+	<!-- ================== END BASE JS ================== -->
+</head>
+<body>
+	<!-- begin #page-loader -->
+	<div id="page-loader" class="fade in"><span class="spinner"></span></div>
+	<!-- end #page-loader -->
+	
+	<!-- begin #page-container -->
+	<div id="page-container" class="fade page-without-sidebar page-header-fixed">
+		<!-- begin #header -->
+		<div id="header" class="header navbar navbar-default navbar-fixed-top">
+			<!-- begin container-fluid -->
+			<div class="container-fluid">
+				<!-- begin mobile sidebar expand / collapse button -->
+				<div class="navbar-header">
+					<a href="{% url 'index' %}" class="navbar-brand"><span class="navbar-logo"></span> Kenya Child Protection data</a>
+					<button type="button" class="navbar-toggle" data-click="sidebar-toggled">
+						<span class="icon-bar"></span>
+						<span class="icon-bar"></span>
+						<span class="icon-bar"></span>
+					</button>
+				</div>
+				<!-- end mobile sidebar expand / collapse button -->
+				<!-- begin navbar-collapse -->
+                <div class="collapse navbar-collapse pull-left" id="top-navbar" style="margin-top: 10px;">
+				    {% include "top_menus.html" %}
+				</div>
+                <!-- end navbar-collapse -->
+				
+				<!-- begin header navigation right -->
+				<ul class="nav navbar-nav navbar-right">
+					<li>
+						<form class="navbar-form full-width">
+							<div class="form-group">
+								<input type="text" class="form-control" placeholder="Enter keyword" />
+								<button type="submit" class="btn btn-search"><i class="fa fa-search"></i></button>
+							</div>
+						</form>
+					</li>
+                    {% if user.is_authenticated %}
+					<li class="dropdown navbar-user">
+						<a href="javascript:;" class="dropdown-toggle" data-toggle="dropdown">
+							<img src="{% static 'img/user-0.jpg' %}" alt="" /> 
+							<span class="hidden-xs">Guest</span> <b class="caret"></b>
+						</a>
+						<ul class="dropdown-menu">
+							<li class="arrow"></li>
+							<li><a href="javascript:;">Profile</a></li>
+							<li class="divider"></li>
+							<li><a href="javascript:;">Log Out</a></li>
+						</ul>
+					</li>
+					{% else %}
+					<li class="dropdown navbar-user">
+						<a href="javascript:;" class="dropdown-toggle" data-toggle="dropdown">
+							<img src="{% static 'img/user-0.jpg' %}" alt="" /> 
+							<span class="hidden-xs">Guest</span> <b class="caret"></b>
+						</a>
+						<ul class="dropdown-menu">
+							<li class="arrow"></li>
+							<li><a href="javascript:;">Log In</a></li>
+						</ul>
+					</li>
+					{% endif %}
+				</ul>
+				<!-- end header navigation right -->
+				
+			</div>
+			<!-- end container-fluid -->
+		</div>
+		<!-- end #header -->
+		
+		<!-- begin #content -->
+		<div id="content" class="content">
+			{% block primary %} {% endblock %}			
+		</div>
+		<!-- end #content -->
+		
+       
+		<!-- begin scroll to top btn -->
+		<a href="javascript:;" class="btn btn-icon btn-circle btn-success btn-scroll-to-top fade" data-click="scroll-top"><i class="fa fa-angle-up"></i></a>
+		<!-- end scroll to top btn -->
+		<!-- begin #footer -->
+		<div id="footer">
+		    &copy; {% now "Y" %}. Directorate of Children Services (DCS) with support from partners and child protection stakeholders. All Rights Reserved. Visit No: {{ visits }}
+		</div>
+		<!-- end #footer -->
+	</div>
+	<!-- end page container -->
+	
+	<!-- ================== BEGIN BASE JS ================== -->
+	<script src="{% static 'plugins/jquery/jquery-1.9.1.min.js' %}"></script>
+	<script src="{% static 'plugins/jquery/jquery-migrate-1.1.0.min.js' %}"></script>
+	<script src="{% static 'plugins/jquery-ui/ui/minified/jquery-ui.min.js' %}"></script>
+	<script src="{% static 'plugins/bootstrap/js/bootstrap.min.js' %}"></script>
+	<!--[if lt IE 9]>
+		<script src="{% static 'crossbrowserjs/html5shiv.js' %}"></script>
+		<script src="{% static 'crossbrowserjs/respond.min.js' %}"></script>
+		<script src="{% static 'crossbrowserjs/excanvas.min.js' %}"></script>
+	<![endif]-->
+	<script src="{% static 'plugins/slimscroll/jquery.slimscroll.min.js' %}"></script>
+	<script src="{% static 'plugins/jquery-cookie/jquery.cookie.js' %}"></script>
+	<!-- ================== END BASE JS ================== -->
+	
+	<!-- ================== BEGIN PAGE LEVEL JS ================== -->
+	{% block lazy_javascript_code %}{% endblock %}
+	<script src="{% static 'js/apps.min.js' %}"></script>
+	<!-- ================== END PAGE LEVEL JS ================== -->
+	
+	<script>
+		$(document).ready(function() {
+			App.init();
+		});
+	</script>
+</body>
+</html>

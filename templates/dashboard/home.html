@@ -1,0 +1,542 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block page_title %} {{ data.title }} {% endblock %}
+
+{% block style_code %}
+<style type="text/css">
+.page_loader {
+    border: 16px solid #f3f3f3; /* Light grey */
+    border-top: 16px solid #89cff0; /* Baby Blue */
+    border-radius: 50%;
+    width: 120px;
+    height: 120px;
+    animation: spin 2s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+.alert {
+    padding:8px;
+    margin-bottom: 20px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+}
+td.nodata{
+    border-top: 12.5px solid #ccc;
+    text-align: center;
+}
+td.lodata{
+    border-top: 10px solid #91cf60;
+    text-align: center;
+}
+td.midata{
+    border-top: 15px solid #fc8d59;
+    text-align: center;
+}
+td.hidata{
+    border-top: 20px solid #d73027;
+    text-align: center;
+}
+
+</style>
+<link href="{% static 'plugins/datatables/css/jquery.dataTables.min.css' %}" rel="stylesheet" />
+<link href="{% static 'plugins/datatables/css/buttons.dataTables.min.css' %}" rel="stylesheet" />
+<link href="{% static 'plugins/bootstrap-datepicker/css/datepicker3.css' %}" rel="stylesheet" />
+{% endblock %}
+
+{% block primary %}
+
+<div class="panel panel-default">
+    <div class="panel-body p-5">
+        <form name="case_data" method="POST" action=".">
+        {% csrf_token %}
+        {% include "controls.html" %}
+        <div class="row" style="margin-top:0px; border-top: 1px solid #ddd; padding-top: 5px;">
+            <div class="col-md-4">
+                <div class="alert alert-success fade in m-b-0">
+                    <strong><span id="sum_period"></span></strong> | <span id="sum_info">All Months</span> #<span id="hashes"></span>                  
+                </div>
+            </div>
+            <!-- start col-2 -->
+            <div class="col-md-2">
+                <div class="alert alert-danger fade in m-b-0">
+                    <strong></strong> <span id="gsummary"></span> Girls                   
+                </div>
+            </div>
+            <!-- end col-2 -->
+            <!-- start col-2 -->
+            <div class="col-md-2">
+                <div class="alert alert-info fade in m-b-0">
+                    <strong></strong> <span id="bsummary"></span>  Boys                 
+                </div>
+            </div>
+            <!-- end col-2 -->
+            <!-- start col-2 -->
+            <div class="col-md-4">
+                <div class="alert alert-default fade in m-b-0" id="mon_summary">
+                    <!--<strong>Population F/M: </strong> <span id="populations"></span>-->        
+                </div>
+            </div>
+            <!-- end col-2 -->
+        </div>
+        </form>
+    </div>    
+</div>
+<!-- begin breadcrumb -->
+<ol class="breadcrumb pull-right">
+	<li><a href="javascript:;">Home</a></li>
+	<li><a href="javascript:;">Dashboard</a></li>
+	<li class="active"><span id="slevel"></span></li>
+</ol>
+<!-- end breadcrumb -->
+<!-- begin page-header -->
+<h1 class="page-header"><span id="shead">{{ data.title }}</span> Dashboard <small>Child Protection dashboard - <span id="stitle"></span> </small></h1>
+<!-- end page-header -->
+<div class="row">
+    <!-- begin col-8 -->
+    <div class="col-md-8">
+        <div class="panel panel-default" data-sortable-id="index-1">
+            <div class="panel-body p-t-0">
+                <div id="gen_container"><center><div class="page_loader"></div></center></div>
+            </div>
+        </div>
+
+    </div>
+    <!-- begin col-4 -->
+    <div class="col-md-4">
+        <div class="panel panel-default" data-sortable-id="index-6">
+            <div class="panel-body p-t-0">
+                <div id="cat_container"><center><div class="page_loader"></div></center></div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- end row -->
+<div class="row">
+    <!-- begin col-8 -->
+    <div class="col-md-6">
+
+        <div class="panel panel-default" data-sortable-id="index-6">
+            <div class="panel-body p-t-0">
+                <div id="map_container"><center><div class="page_loader"></div></center></div>
+            </div>
+        </div>
+
+    </div>
+    <!-- begin col-4 -->
+    <div class="col-md-6">
+        <div class="panel panel-default" data-sortable-id="index-6">
+            <div class="panel-body p-t-0">
+                <div id="topcat_container"><center><div class="page_loader"></div></center></div>
+            </div>
+        </div>
+
+    </div>
+    <!-- end col-4 -->
+</div>
+<!-- end row -->
+<!-- end row -->
+<div class="row">
+    <!-- begin col-8 -->
+    <div class="col-md-12">
+
+        <div class="panel panel-default" data-sortable-id="index-1">
+            <div class="panel-body">
+                <div id="cou_container"><center><div class="page_loader"></div></center></div>  
+            </div>
+        </div>
+
+         <div class="panel panel-default" data-sortable-id="index-1">
+            <div class="panel-body">
+                <div id="tcou_container"><center><div class="page_loader"></div></center></div>  
+            </div>
+        </div>
+
+    </div>
+</div>
+<!-- end row -->
+<!-- start row -->
+<div class="row">
+    <div class="col-md-6">
+        <div class="panel panel-default" data-sortable-id="index-6">
+            <div class="panel-body p-t-0">
+                <div id="interven_container"><center><div class="page_loader"></div></center></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="panel panel-default" data-sortable-id="index-6">
+            <div class="panel-body p-t-0">
+                <div id="adopt_container"><center><div class="page_loader"></div></center></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="panel panel-default" data-sortable-id="index-6">
+            <div class="panel-body p-t-0">
+                <div id="traffic_container"><center><div class="page_loader"></div></center></div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- end row -->
+<!-- start row -->
+<div class="row">
+    <div class="col-md-12">
+        <div class="panel panel-default">
+            <div class="panel-body">
+                  <div id="cl_container"><center><div class="page_loader"></div></center></div> 
+            </div>
+        </div>
+    </div>
+</div>
+<!-- end row -->
+<!-- start modal -->
+<div class="modal fade" id="modal-citation">
+    <div class="modal-dialog" style="width:1250px;">
+        <div class="modal-content form-horizontal form-bordered">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                <h4 class="modal-title">Kenya Child Protection data Citation - Department of Children Services (DCS)</h4>
+            </div>
+            <div class="modal-body">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        <div class="row">
+                            <h2><center>
+                                “Kenya Child Protection Data,” <i>Kenya Child Protection data portal - <span id="turi"></span>.</i> [Online].<br> Available: https://data.childprotection.go.ke/<span id="duri"></span>. [Accessed: {{ today }}]
+                            </center>
+                                
+                            </h2>
+                            
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <a href="#" class="btn btn-sm btn-white" data-dismiss="modal">Close</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- end modal -->
+<!-- start modal -->
+<div class="modal fade" id="modal-reports">
+    <div class="modal-dialog" style="width:1250px;">
+        <div class="modal-content form-horizontal form-bordered">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                <h4 class="modal-title">Dashboard data set details - <span id="sdetails"></span></h4>
+            </div>
+            <div class="modal-body">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        <div class="row">
+                        <table id="mydata" class="display" width="100%" cellspacing="0">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Case Date</th>
+                                    <th>Sex</th>
+                                    <th>Age Range</th>
+                                    <th>Case Category</th>
+                                    <th>No. of Cases</th>
+                                    <th>County</th>
+                                    <th>Sub County</th>
+                                    <th>Intervention</th>
+                                </tr>
+                            </thead>
+                            <tfoot>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Case Date</th>
+                                    <th>Sex</th>
+                                    <th>Age Range</th>
+                                    <th>Case Category</th>
+                                    <th>No. of Cases</th>
+                                    <th>County</th>
+                                    <th>Sub County</th>
+                                    <th>Intervention</th>
+                                </tr>
+                            </tfoot>
+                        </table>
+
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <a href="#" class="btn btn-sm btn-white" data-dismiss="modal">Close</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- end modal -->
+{% endblock %}
+
+{% block lazy_javascript_code %}
+<script src="{% static 'plugins/highcharts/highcharts.js' %}"></script>
+<script src="{% static 'plugins/highcharts/modules/heatmap.js' %}"></script>
+<script src="{% static 'plugins/highcharts/modules/exporting.js' %}"></script>
+<script src="{% static 'plugins/highcharts/modules/offline-exporting.js' %}"></script>
+<script src="{% static 'plugins/highmaps/modules/map.js' %}"></script>
+<script src="{% static 'plugins/highmaps/maps/world.js' %}"></script>
+<script src="{% static 'plugins/datatables/js/jquery.dataTables.min.js' %}"></script>
+<script src="{% static 'plugins/datatables/js/dataTables.bootstrap.min.js' %}"></script>
+<script src="{% static 'plugins/datatables/js/dataTables.buttons.min.js' %}"></script>
+<script src="{% static 'plugins/jszip/jszip.min.js' %}"></script>
+<script src="{% static 'plugins/pdfmake/pdfmake.min.js' %}"></script>
+<script src="{% static 'plugins/pdfmake/vfs_fonts.js' %}"></script>
+<script src="{% static 'js/buttons.html5.min.js' %}"></script>
+<script src="{% static 'plugins/bootstrap-datepicker/js/bootstrap-datepicker.js' %}"></script>
+
+<!--[if lt IE 9]>
+<script src="{% static 'plugins/highcharts/modules/oldie.js' %}"></script>
+<![endif]-->
+<script>
+    //jQuery.noConflict();
+    function fixUrl(url, county_id, cat_id, year, mon){
+        var cat_url = url;
+            if (cat_id){
+                cat_url = cat_url.replace(/AAAA/, cat_id.toString());
+            }
+            if (county_id){
+               cat_url = cat_url.replace(/000/, county_id.toString());   
+            }
+            if (year){
+               cat_url = cat_url.replace(/2016/, year.toString());   
+            }
+            if (mon){
+               cat_url = cat_url.replace(/ALL/, mon.toString());   
+            }
+        return cat_url;
+    }
+
+    function createPage(county_id, cat_id, yr, mon, rid){
+        get_summary(cat_id, county_id, yr, mon);
+        var cid = (county_id == '' ? "000" : county_id);
+        var ctid = (cat_id == '' ? "AAAA" : cat_id);
+        window.location.hash = cid + '/' + ctid + '/' + yr + '/' + mon;
+        var gen_url = fixUrl("{% url 'gen_data' area_id='000' cat_id='AAAA' year='2016' mon='ALL' %}", county_id, cat_id, yr, mon);
+        var cou_url = fixUrl("{% url 'cou_data' area_id='000' cat_id='AAAA' year='2016' mon='ALL' %}", county_id, cat_id, yr, mon);
+        var cl_url = fixUrl("{% url 'cl_data' area_id='000' cat_id='AAAA' year='2016' mon='ALL' %}", county_id, cat_id, yr, mon);
+        var map_url = fixUrl("{% url 'map_data' area_id='000' cat_id='AAAA' year='2016' mon='ALL' %}", county_id, cat_id, yr, mon);
+        var tcou_url = fixUrl("{% url 'tcounty_data' area_id='000' cat_id='AAAA' year='2016' mon='ALL' %}", county_id, cat_id, yr, mon);
+        var interven_url = fixUrl("{% url 'intv_data' area_id='000' cat_id='AAAA' year='2016' mon='ALL' %}", county_id, cat_id, yr, mon);
+        var adopt_url = fixUrl("{% url 'adopt_data' area_id='000' cat_id='AAAA' year='2016' mon='ALL' %}", county_id, cat_id, yr, mon);
+        var traffic_url = fixUrl("{% url 'traffic_data' area_id='000' cat_id='AAAA' year='2016' mon='ALL' %}", county_id, cat_id, yr, mon);
+        // Page Loader
+        $("#gen_container").html("<center><div class='page_loader'></div></center>");
+        $("#cou_container").html("<center><div class='page_loader'></div></center>");
+        $("#cl_container").html("<center><div class='page_loader'></div></center>");
+        $("#map_container").html("<center><div class='page_loader'></div></center>");
+        $("#tcou_container").html("<center><div class='page_loader'></div></center>");
+        $("#interven_container").html("<center><div class='page_loader'></div></center>");
+        $("#adopt_container").html("<center><div class='page_loader'></div></center>");
+        $("#traffic_container").html("<center><div class='page_loader'></div></center>");
+        // Data
+        $("#gen_container").load(gen_url);
+        $("#cou_container").load(cou_url);
+        $("#cl_container").load(cl_url);
+        $("#map_container").load(map_url);
+        $("#tcou_container").load(tcou_url);
+        $("#interven_container").load(interven_url);
+        $("#adopt_container").load(adopt_url);
+        $("#traffic_container").load(traffic_url);
+        if (rid == 1){
+            var cat_url = fixUrl("{% url 'cat_data' area_id='000' cat_id='AAAA' year='2016' mon='ALL' %}", county_id, cat_id, yr, mon);
+            var catf_url = fixUrl("{% url 'catf_data' area_id='000' cat_id='AAAA' year='2016' mon='ALL' %}", county_id, cat_id, yr, mon);
+            $("#cat_container").html("<center><div class='page_loader'></div></center>");
+            $("#topcat_container").html("<center><div class='page_loader'></div></center>");
+            $("#cat_container").load(cat_url);
+            $("#topcat_container").load(catf_url);
+        }
+    }
+
+    function get_summary(cat_id, county_id, yr, mon){
+       var csrftoken = $.cookie('csrftoken');
+       //var year = $( "#sel-year" ).val();
+       // var mon = $( "#sel-month" ).val();
+       var sdate = $( "#start_date" ).val();
+       var edate = $( "#end_date" ).val();
+       var values = {'county_id': county_id, 'cat_id': cat_id,
+                     'csrfmiddlewaretoken': csrftoken,
+                     'year': yr, 'month': mon,
+                     'start_date': sdate, 'end_date': edate };
+       $.ajax({
+            type: "POST",
+            data: values,
+            dataType: "json",
+            url: "{% url 'case_summary' %}",
+            success: function(data){
+                $('#slevel').html(data.level);
+                $('#shead').html(data.header);
+                $('#gsummary').html(data.girls);
+                $('#bsummary').html(data.boys);   
+                $('#population').html(data.population);
+                $('#stitle').html(data.category);
+                $('#sum_period').html(data.years);
+                $('#sum_info').html(data.period);
+                $('#mon_summary').html(data.mon_summary);
+                //Change Headers
+                var heading = data.category + ' Case Load Data - ' + data.header;
+                $(document).prop('title', heading + ' ');
+            },
+            error: function(){
+                $('#sum_info').html("Error Occured")
+            }
+        });
+    }
+
+    $(document).ready(function() {
+        $('#dash_quote').click(function() {
+           var hashes = window.location.hash.substr(1);
+           var title = document.title;
+           $('#duri').html('#' + hashes);
+           $('#turi').html(title);
+           $('#modal-citation').modal('show');
+        });
+
+        $('#dash_details').click(function() {
+
+           var cat_id = $( "#sel-category" ).val();
+           var area_id = $( "#sel-county" ).val();
+           var yr = $( "#sel-year" ).val();
+           var mon = $( "#sel-month" ).val();
+
+           var cat_name = $("#sel-category option:selected").text();
+           var area_name = $("#shead").text();
+           var heading = cat_name + ' Case Load Data - ' + area_name;        
+            
+           $('#modal-reports').modal('show');
+           $('#sdetails').html(heading);
+
+           var buttonCommon = {
+            exportOptions: {
+                format: {
+                    body: function ( data, row, column, node ) {
+                        return data;
+                    }
+                }
+            }
+        };
+
+        $('#mydata').DataTable( {
+            ajax:{"url": "{% url 'case_dataset' %}",
+                  "data": function ( d ) {
+                        d.area_id = area_id;
+                        d.cat_id = cat_id;
+                        d.year = yr;
+                        d.mon = mon;
+                 }
+             },
+            columns: [
+                { data: 'id' },
+                { data: 'case_date' },
+                { data: 'sex' },
+                { data: 'age_range' },
+                { data: 'case_category' },
+                { data: 'case_count' },
+                { data: 'county' },
+                { data: 'sub_county' },
+                { data: 'intervention' }
+            ],
+            dom: 'Bfrtip',
+            destroy: true,
+            buttons: [
+                $.extend( true, {}, buttonCommon, {
+                    extend: 'copyHtml5'
+                } ),
+                $.extend( true, {}, buttonCommon, {
+                    extend: 'excelHtml5'
+                } ),
+                $.extend( true, {}, buttonCommon, {
+                    extend: 'pdfHtml5'
+                } )
+            ]
+        } );
+           return false;
+        });
+    });
+
+    $(document).ready(function() {
+       $('#start_date, #end_date').datepicker(
+        { startDate: '2016-Jul-01', endDate: '+0d', format: 'yyyy-M-dd' });
+       var hashes = window.location.hash.substr(1);
+       var fields = hashes.split('/');
+       $('#hashes').html(hashes);
+       var cn = fields[0];
+       var cat = fields[1];
+       var fy = fields[2];
+       var mn = fields[3];
+       $( "#sel-county" ).val(cn);
+       $( "#sel-category" ).val(cat);
+       $( "#sel-year" ).val(fy);
+       $( "#sel-month" ).val(mn);
+
+       $('ul.cats li a').click(function(event) {
+           var page = this.hash.substr(1);
+           $('#stitle').html(page);
+        });
+       $('.yr').click(function(event) {
+           var yr = $(this).attr("id");
+           $('#cur_year').val(yr);
+           //alert(yr);
+        });
+       var cat_id = $( "#sel-category" ).val();
+       var county_id = $( "#sel-county" ).val();
+       var yr = $( "#sel-year" ).val();
+       var mon = $( "#sel-month" ).val();
+       createPage(county_id, cat_id, yr, mon, 1);
+
+       $("#sel-county").change(function(){
+            var county_id = $(this).val();
+            var cat_id = $( "#sel-category" ).val();
+            var yr = $( "#sel-year" ).val();
+            var mon = $( "#sel-month" ).val();
+            createPage(county_id, cat_id, yr, mon, 1);
+        });
+
+       $("#sel-category").change(function(){
+            var cat_id = $(this).val();
+            var county_id = $( "#sel-county" ).val();
+            var yr = $( "#sel-year" ).val();
+            var mon = $( "#sel-month" ).val();
+            createPage(county_id, cat_id, yr, mon, 0);            
+        });
+       $("#sel-year").change(function(){
+            $( "#start_date" ).val('');
+            $( "#end_date" ).val('');
+            var cat_id = $( "#sel-category" ).val();
+            var county_id = $( "#sel-county" ).val();
+            var yr = $(this).val();
+            var mon = $( "#sel-month" ).val();       
+            createPage(county_id, cat_id, yr, mon, 1);
+        });
+       $("#sel-month").change(function(){
+            $( "#start_date" ).val('');
+            $( "#end_date" ).val('');
+            var mon = $(this).val();
+            var yr = $( "#sel-year" ).val();
+            var cat_id = $( "#sel-category" ).val();
+            var county_id = $( "#sel-county" ).val();
+            createPage(county_id, cat_id, yr, mon, 1);
+        });
+
+       $('#dash_filter').click(function() {
+            var cat_id = $( "#sel-category" ).val();
+            var county_id = $( "#sel-county" ).val();
+            var yr = $( "#sel-year" ).val();
+            //get_summary(cat_id, county_id, yr);
+            var sdate = $( "#start_date" ).val();
+            var edate = $( "#end_date" ).val();
+            if (sdate && edate ){mon = sdate +'/'+ edate}
+            createPage(county_id, cat_id, yr, mon, 1);     
+        });
+        
+     });
+</script>
+
+{% endblock %}

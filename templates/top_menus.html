@@ -1,0 +1,68 @@
+<ul class="nav navbar-nav">
+    <li class="dropdown dropdown-lg">
+        <a href="#" class="dropdown-toggle" data-toggle="dropdown"><i class="fa fa-th-large fa-fw"></i> CP Data <b class="caret"></b></a>
+        <div class="dropdown-menu dropdown-menu-lg">
+            <div class="row">
+                <div class="col-md-4 col-sm-4">
+                    <h4 class="dropdown-header">Other data sets</h4>
+                    <div class="row">
+                        <div class="col-md-6 col-xs-6">
+                            <ul class="nav">
+                                <!-- <li><a href="{% url 'cpdata' %}" class="text-ellipsis"><i class="fa fa-angle-right fa-fw fa-lg text-inverse"></i> Case Load</a></li>-->
+                                <li><a href="{% url 'case_pivot' %}"><i class="fa fa-line-chart fa-fw"></i> Interactive</a></li>                  
+                            </ul>
+                        </div>
+                        <div class="col-md-6 col-xs-6">
+                            <ul class="nav">
+                                <li><a href="{% url 'map' %}"><i class="fa fa-map fa-fw"></i> On the Map</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 col-sm-4">
+                    <h4 class="dropdown-header">Interactive data sets <span class="label label-inverse"> 2 </span></h4>
+                    <div class="row">
+                        <div class="col-md-6 col-xs-6">
+                            <ul class="nav">
+                                <li><a href="{% url 'case_pivot' %}" class="text-ellipsis"><i class="fa fa-angle-right fa-fw fa-lg text-inverse"></i> Pivot Table (Min)</a></li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6 col-xs-6">
+                            <ul class="nav">
+                                <li><a href="{% url 'case_pivot' %}" class="text-ellipsis"><i class="fa fa-angle-right fa-fw fa-lg text-inverse"></i> Pivot Table (All)</a></li>                             
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 col-sm-4">
+                    <h4 class="dropdown-header">About Case Load data</h4>
+                    <p>
+                        The data presented here is as reported at any DCS office and is collected in relevant documents and aggregated at the National Office. The base document is the Case Record Sheet.
+                    </p>
+                    <p>
+                        Archived data won't change (FY 16/17 - 18/19 consolidated data). 
+                    </p>
+
+                    <p><a href="{% url 'archive' %}"> <i class="fa fa-archive fa-fw"></i> Archived Data (FY 16/17 to 18/19) </a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </li>
+    
+    <li>
+        <a href="{% url 'institutions' %}">
+            <i class="fa fa-home fa-fw"></i> Institutions Population
+        </a>
+    </li>
+    <li>
+        <a href="{% url 'archive' %}">
+            <i class="fa fa-archive fa-fw"></i> Archived Data
+        </a>
+    </li>
+    <li>
+        <a href="{% url 'missing_child' %}">
+            <i class="fa fa-child"></i> Missing Children
+        </a>
+    </li>
+</ul>
